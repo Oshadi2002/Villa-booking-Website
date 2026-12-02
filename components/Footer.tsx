@@ -47,9 +47,9 @@ export default function Footer() {
             </h4>
             <ul className="space-y-2 text-xs text-[#C2BCB0]">
               <li><Link href="/#villas" className="hover:text-[#D4AF37] transition-colors">{t('footer.villas', 'Private Villas & Stays')}</Link></li>
+              <li><Link href="/#blogs" className="hover:text-[#D4AF37] transition-colors">{t('footer.blogs', 'Blogs & Waterfalls Guide')}</Link></li>
               <li><Link href="/#kithul" className="hover:text-[#D4AF37] transition-colors">{t('footer.kithul', 'Pure Kithul & Toddy')}</Link></li>
               <li><Link href="/#camping" className="hover:text-[#D4AF37] transition-colors">{t('footer.camping', 'Expedition Camping Sets')}</Link></li>
-              <li><Link href="/blogs" className="hover:text-[#D4AF37] transition-colors">{t('footer.blogs', 'Blogs & Waterfalls Guide')}</Link></li>
               <li><Link href="/reviews" className="hover:text-[#D4AF37] transition-colors">{t('footer.reviews', 'Guest Reviews & FAQ')}</Link></li>
             </ul>
           </div>

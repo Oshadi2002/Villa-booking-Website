@@ -84,6 +84,15 @@ export const TRANSLATIONS: Record<SupportedLanguage, Record<string, string>> = {
     'why.point3': '24/7 Local assistance & road condition alerts',
     'why.waBtn': 'Chat with Lankagama Concierge on WhatsApp',
 
+    // Blogs Section
+    'blogs.pill': 'Rainforest Field Notes & Guides • Sinharaja Buffer Zone',
+    'blogs.title': 'Stories, Waterfalls & Sinharaja Guides',
+    'blogs.desc': 'Everything you need for an unforgettable rainforest expedition: waterfall guides, trekking safety, leech defense, and authentic village heritage in Lankagama.',
+    'blogs.viewAll': 'Explore All Guides in Full Archive',
+    'blogs.readGuide': 'Read Full Guide',
+    'blogs.empty': 'No field guides published in this category yet.',
+    'blogs.hireGuide': 'Hire a Native Naturalist Guide (Rs. 4,000/day)',
+
     // Exploration Hub
     'hub.guidesPill': 'Field Notes & Safety',
     'hub.guidesTitle': 'Waterfalls & Sinharaja Guides',
@@ -193,6 +202,15 @@ export const TRANSLATIONS: Record<SupportedLanguage, Record<string, string>> = {
     'why.point2': 'ක්‍රෙඩිට් කාඩ් තැන්පතු අවශ්‍ය නොවේ',
     'why.point3': 'පැය 24 පුරා මඟපෙන්වීම සහ මාර්ග තොරතුරු',
     'why.waBtn': 'වට්ස්ඇප් හරහා සම්බන්ධ වන්න',
+
+    // Blogs Section
+    'blogs.pill': 'සිංහරාජ ක්ෂේත්‍ර සටහන් සහ මඟපෙන්වීම් • ලංකාගම',
+    'blogs.title': 'ලංකාගම දියඇලි සහ සිංහරාජ ගවේෂණ සටහන්',
+    'blogs.desc': 'නොමියෙන වැසි වනාන්තර මතකයන් සඳහා අවශ්‍ය සියල්ල: මනරම් දියඇලි මාර්ග, ගමන් මලු සූදානම, කූඩැලු ආරක්ෂාව සහ ලංකාගම පාරම්පරික උරුමයන්.',
+    'blogs.viewAll': 'සියලුම ලිපි සහ සෙවුම් පිටුව (Full Hub)',
+    'blogs.readGuide': 'සම්පූර්ණ විස්තරය කියවන්න',
+    'blogs.empty': 'මෙම කාණ්ඩය යටතේ දැනට ලිපි නොමැත.',
+    'blogs.hireGuide': 'මඟපෙන්වන්නෙකු වෙන්කරවා ගන්න (දිනකට රු. 4,000)',
 
     // Exploration Hub
     'hub.guidesPill': 'ක්ෂේත්‍ර සටහන් සහ ආරක්ෂාව',

@@ -13,12 +13,14 @@ import KithulDetailModal from '@/components/KithulDetailModal';
 import KithulOrderModal from '@/components/KithulOrderModal';
 import CampingSection from '@/components/CampingSection';
 import CampingDetailModal from '@/components/CampingDetailModal';
+import BlogSection from '@/components/BlogSection';
+import BlogDetailModal from '@/components/BlogDetailModal';
 import Footer from '@/components/Footer';
 import BookingModal from '@/components/BookingModal';
 import TrackModal from '@/components/TrackModal';
 import { 
   Villa, CampingGear, BookingType, HeroSlide, 
-  KithulProduct 
+  KithulProduct, BlogPost 
 } from '@/lib/types';
 import { 
   AGENCY_CONFIG 
@@ -32,6 +34,7 @@ interface SsrStatus {
   slides: boolean;
   camping: boolean;
   kithul: boolean;
+  blogs: boolean;
 }
 
 interface HomePageClientProps {
@@ -39,6 +42,7 @@ interface HomePageClientProps {
   initialSlides?: HeroSlide[];
   initialGear?: CampingGear[];
   initialKithul?: KithulProduct[];
+  initialBlogs?: BlogPost[];
   ssrStatus?: SsrStatus;
 }
 
@@ -47,6 +51,7 @@ const DEFAULT_SSR_STATUS: SsrStatus = {
   slides: false,
   camping: false,
   kithul: false,
+  blogs: false,
 };
 
 // Track whether user navigated away from `/` and returned via browser Back/Forward
@@ -120,10 +125,11 @@ export default function HomePageClient({
   initialSlides = [],
   initialGear = [],
   initialKithul = [],
+  initialBlogs = [],
   ssrStatus = DEFAULT_SSR_STATUS
 }: HomePageClientProps) {
   const router = useRouter();
-  const { isSi, t } = useLanguage();
+  const { lang, isSi, t } = useLanguage();
   const [isTrackModalOpen, setIsTrackModalOpen] = useState(false);
   const [isBookingModalOpen, setIsBookingModalOpen] = useState(false);
   const [isDetailModalOpen, setIsDetailModalOpen] = useState(false);
@@ -139,17 +145,22 @@ export default function HomePageClient({
   const [selectedKithulProduct, setSelectedKithulProduct] = useState<KithulProduct | null>(null);
   const [detailKithulProduct, setDetailKithulProduct] = useState<KithulProduct | null>(null);
 
+  // Blog Detail Modal state
+  const [isBlogDetailModalOpen, setIsBlogDetailModalOpen] = useState(false);
+  const [selectedBlog, setSelectedBlog] = useState<BlogPost | null>(null);
+
   // Booking Modal State
   const [bookingType, setBookingType] = useState<BookingType>('villa');
   const [selectedItem, setSelectedItem] = useState<{ id: string; name: string; price: number; [key: string]: unknown } | null>(null);
 
-  const allSsrLoaded = ssrStatus.villas && ssrStatus.slides && ssrStatus.camping && ssrStatus.kithul;
+  const allSsrLoaded = ssrStatus.villas && ssrStatus.slides && ssrStatus.camping && ssrStatus.kithul && ssrStatus.blogs;
 
   // Data lists initialized with server-prefetched data for instant loading
   const [villasList, setVillasList] = useState<Villa[]>(initialVillas);
   const [slidesList, setSlidesList] = useState<HeroSlide[]>(initialSlides);
   const [gearList, setGearList] = useState<CampingGear[]>(initialGear);
   const [kithulList, setKithulList] = useState<KithulProduct[]>(initialKithul);
+  const [blogsList, setBlogsList] = useState<BlogPost[]>(initialBlogs);
   const [isLoading, setIsLoading] = useState<boolean>(!ssrStatus.villas && initialVillas.length === 0);
   const hasTriggeredBackRefreshRef = useRef(false);
 
@@ -196,6 +207,15 @@ export default function HomePageClient({
           }
         }
       }
+      if (!onlyKeys || onlyKeys.blogs) {
+        const b = localStorage.getItem('lankagama_synced_blogs');
+        if (b) {
+          const parsed = JSON.parse(b);
+          if (Array.isArray(parsed)) {
+            setBlogsList(parsed);
+          }
+        }
+      }
     } catch {}
   };
 
@@ -217,10 +237,14 @@ export default function HomePageClient({
       setKithulList(initialKithul);
       syncStorageItem('lankagama_synced_kithul', initialKithul);
     }
+    if (ssrStatus.blogs) {
+      setBlogsList(initialBlogs);
+      syncStorageItem('lankagama_synced_blogs', initialBlogs);
+    }
     if (ssrStatus.villas) {
       setIsLoading(false);
     }
-  }, [ssrStatus, initialVillas, initialSlides, initialGear, initialKithul]);
+  }, [ssrStatus, initialVillas, initialSlides, initialGear, initialKithul, initialBlogs]);
 
   const routerRef = useRef(router);
   routerRef.current = router;
@@ -251,6 +275,9 @@ export default function HomePageClient({
         if (event.data?.type === 'SYNC_KITHUL' && Array.isArray(event.data.data)) {
           const cleaned = event.data.data.filter((p: KithulProduct) => !['kithul-treacle-clay-1000', 'kithul-jaggery-1000'].includes(p.id));
           setKithulList(cleaned);
+        }
+        if (event.data?.type === 'SYNC_BLOGS' && Array.isArray(event.data.data)) {
+          setBlogsList(event.data.data);
         }
       };
     } catch {}
@@ -300,6 +327,7 @@ export default function HomePageClient({
       slides: !ssrStatus.slides,
       camping: !ssrStatus.camping,
       kithul: !ssrStatus.kithul,
+      blogs: !ssrStatus.blogs,
     });
 
     const timestamp = Date.now();
@@ -363,6 +391,20 @@ export default function HomePageClient({
       );
     }
 
+    if (!ssrStatus.blogs) {
+      recoveryTasks.push(
+        fetch(`/api/blogs?t=${timestamp}`, { cache: 'no-store', signal })
+          .then(r => r.json())
+          .then(blogsData => {
+            if (blogsData?.success && Array.isArray(blogsData.blogs)) {
+              setBlogsList(blogsData.blogs);
+              syncStorageItem('lankagama_synced_blogs', blogsData.blogs);
+            }
+          })
+          .catch(() => {})
+      );
+    }
+
     Promise.all(recoveryTasks).finally(() => {
       if (!signal.aborted) {
         setIsLoading(false);
@@ -372,7 +414,22 @@ export default function HomePageClient({
     return () => {
       controller.abort();
     };
-  }, [allSsrLoaded, ssrStatus.camping, ssrStatus.kithul, ssrStatus.slides, ssrStatus.villas]);
+  }, [allSsrLoaded, ssrStatus.camping, ssrStatus.kithul, ssrStatus.slides, ssrStatus.villas, ssrStatus.blogs]);
+
+  // Listen to hash change for direct blog post links (e.g. #guide-brahmana)
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      const hash = window.location.hash.replace('#', '');
+      const reservedSections = ['villas', 'kithul', 'camping', 'why-us', 'blogs'];
+      if (hash && !reservedSections.includes(hash) && blogsList.length > 0) {
+        const found = blogsList.find(b => b.id === hash);
+        if (found) {
+          setSelectedBlog(found);
+          setIsBlogDetailModalOpen(true);
+        }
+      }
+    }
+  }, [blogsList]);
 
   const handleSelectVilla = (villa: Villa) => {
     setBookingType('villa');
@@ -421,7 +478,17 @@ export default function HomePageClient({
         isLoading={isLoading}
       />
 
-      {/* 2. Pure Sinharaja Kithul Products & Fresh Toddy Experience */}
+      {/* 2. Stories, Waterfalls & Sinharaja Guides */}
+      <BlogSection
+        blogs={blogsList}
+        isLoading={isLoading && blogsList.length === 0}
+        onViewDetails={(blog) => {
+          setSelectedBlog(blog);
+          setIsBlogDetailModalOpen(true);
+        }}
+      />
+
+      {/* 3. Pure Sinharaja Kithul Products & Fresh Toddy Experience */}
       <KithulSection
         onSelectProduct={handleSelectKithul}
         onViewDetails={(product) => {
@@ -431,7 +498,7 @@ export default function HomePageClient({
         products={kithulList}
       />
 
-      {/* 3. Expedition Camping Gear Rentals */}
+      {/* 4. Expedition Camping Gear Rentals */}
       <CampingSection
         onSelectGear={handleSelectGear}
         onViewDetails={(gear) => {
@@ -442,7 +509,7 @@ export default function HomePageClient({
         isLoading={isLoading}
       />
 
-      {/* 4. Why Choose Us: All-in-one platform benefits */}
+      {/* 5. Why Choose Us: All-in-one platform benefits */}
       <WhyChooseUs />
 
       {/* Exploration & Community Section */}
@@ -471,7 +538,7 @@ export default function HomePageClient({
 
               <div className="pt-6 mt-6 border-t border-[#2C3E33]">
                 <Link
-                  href="/blogs"
+                  href="/#blogs"
                   className="inline-flex items-center gap-2 text-xs font-bold text-[#D4AF37] hover:text-white transition-colors"
                 >
                   <span>{t('hub.waterfallsBtn', 'Explore Waterfalls & Guides')}</span>
@@ -537,6 +604,14 @@ export default function HomePageClient({
           setIsCampingDetailModalOpen(false);
           handleSelectGear(gear);
         }}
+      />
+
+      {/* Detailed Blog Guide & Waterfall Modal */}
+      <BlogDetailModal
+        isOpen={isBlogDetailModalOpen}
+        onClose={() => setIsBlogDetailModalOpen(false)}
+        blog={selectedBlog}
+        initialLang={lang}
       />
 
       {/* Booking Form Modal for Villas & Camping */}

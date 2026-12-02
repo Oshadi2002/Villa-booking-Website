@@ -29,7 +29,7 @@ export default function Navbar({ onOpenTrackModal }: NavbarProps) {
   useEffect(() => {
     if (pathname !== '/') return;
 
-    const sectionIds = ['villas', 'kithul', 'camping', 'why-us'];
+    const sectionIds = ['villas', 'blogs', 'kithul', 'camping', 'why-us'];
     const handleScroll = () => {
       if (window.scrollY < 160) {
         setActiveScrollSection('');
@@ -137,6 +137,13 @@ export default function Navbar({ onOpenTrackModal }: NavbarProps) {
               {t('nav.villas', 'Villas & Stays')}
             </Link>
             <Link 
+              href="/#blogs" 
+              onClick={(e) => handleSectionClick(e, '#blogs')}
+              className={getNavClass('blogs')}
+            >
+              {t('nav.blogs', 'Blogs & Guides')}
+            </Link>
+            <Link 
               href="/#kithul" 
               onClick={(e) => handleSectionClick(e, '#kithul')}
               className={getNavClass('kithul')}
@@ -156,9 +163,6 @@ export default function Navbar({ onOpenTrackModal }: NavbarProps) {
               className={getNavClass('why-us')}
             >
               {t('nav.whyUs', 'Why Us')}
-            </Link>
-            <Link href="/blogs" className={getNavClass('blogs')}>
-              {t('nav.blogs', 'Blogs & Guides')}
             </Link>
             <Link href="/reviews" className={getNavClass('reviews')}>
               {t('nav.reviews', 'Reviews & FAQ')}
@@ -218,6 +222,13 @@ export default function Navbar({ onOpenTrackModal }: NavbarProps) {
               <span>{t('nav.villas', 'Villas & Stays')}</span>
             </Link>
             <Link 
+              href="/#blogs" 
+              onClick={(e) => handleMobileSectionClick(e, '#blogs')}
+              className={getMobileNavClass('blogs')}
+            >
+              <span>{t('nav.blogs', 'Blogs & Guides')}</span>
+            </Link>
+            <Link 
               href="/#kithul" 
               onClick={(e) => handleMobileSectionClick(e, '#kithul')}
               className={getMobileNavClass('kithul')}
@@ -237,13 +248,6 @@ export default function Navbar({ onOpenTrackModal }: NavbarProps) {
               className={getMobileNavClass('why-us')}
             >
               <span>{t('nav.whyUs', 'Why Us')}</span>
-            </Link>
-            <Link 
-              href="/blogs" 
-              onClick={() => setMobileMenuOpen(false)}
-              className={getMobileNavClass('blogs')}
-            >
-              <span>{t('nav.blogs', 'Blogs & Guides')}</span>
             </Link>
             <Link 
               href="/reviews" 
